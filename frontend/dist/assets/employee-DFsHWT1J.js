@@ -1,0 +1,1 @@
+import{r as t}from"./request-Bw1sZ3qJ.js";function p(e){return t.get("/employees",{params:e})}function s(e){return t.post("/employees",e)}function n(e,o){return t.put(`/employees/${e}`,o)}function u(e){return t.delete(`/employees/${e}`)}export{s as c,u as d,p as g,n as u};

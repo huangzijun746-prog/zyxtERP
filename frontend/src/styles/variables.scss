@@ -1,0 +1,68 @@
+// ==========================================
+//  Nebula Design System — 暗色层级体系
+//  核心理念：用色相偏移(偏蓝紫)做层级，
+//  而非白色透明度(会发灰发脏)
+// ==========================================
+
+// ---- 品牌色 ----
+$accent-primary: #6366f1;
+$accent-secondary: #8b5cf6;
+$accent-tertiary: #a78bfa;
+$accent-cyan: #22d3ee;
+$accent-emerald: #10b981;
+$accent-amber: #f59e0b;
+$accent-rose: #f43f5e;
+
+// ---- 渐变 ----
+$gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+$gradient-hero: linear-gradient(160deg, #6366f1 0%, #8b5cf6 30%, #06b6d4 70%, #10b981 100%);
+
+// ---- 背景层级 (暗色递进，偏蓝紫) ----
+$bg-deep:     #060610;   // 最深 — 页面最底层
+$bg-base:     #0a0a15;   // 基础 — body/html 背景
+$bg-header:   #0d0d1c;   // 顶栏/侧栏背景
+$bg-panel:    #0f0f22;   // 卡片/面板背景
+$bg-hover:    #15152d;   // hover 高亮
+$bg-active:   #1a1a38;   // active/pressed
+
+// ---- 边框 (微妙白色，非 brand 色以避免花哨) ----
+$border-subtle:  rgba(255, 255, 255, 0.05);
+$border-default: rgba(255, 255, 255, 0.07);
+$border-hover:   rgba(255, 255, 255, 0.11);
+$border-active:  rgba(99, 102, 241, 0.25);
+
+// ---- 文字 (已提升对比度) ----
+$text-primary:   rgba(255, 255, 255, 0.93);
+$text-regular:   rgba(255, 255, 255, 0.75);
+$text-secondary: rgba(255, 255, 255, 0.55);
+$text-muted:     rgba(255, 255, 255, 0.38);
+
+// ---- 圆角 ----
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-xl: 20px;
+$radius-2xl: 24px;
+
+// ---- 阴影 ----
+$shadow-sm:  0 1px 2px  rgba(0, 0, 0, 0.4);
+$shadow-md:  0 4px 16px rgba(0, 0, 0, 0.5);
+$shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.6);
+$shadow-glow:    0 0 40px rgba(99, 102, 241, 0.12);
+$shadow-glow-lg: 0 0 80px rgba(99, 102, 241, 0.18);
+
+// ---- 过渡 ----
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+$ease-spring:   cubic-bezier(0.22, 1.2, 0.36, 1);
+$duration-fast:    150ms;
+$duration-base:    250ms;
+$duration-slow:    400ms;
+$duration-glacial: 600ms;
+
+// ---- 布局 ----
+$sidebar-width:      248px;
+$sidebar-collapsed:  68px;
+$header-height:      60px;
+$content-padding:    28px;
+$bento-gap:          18px;

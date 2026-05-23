@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "lnPoSMXpVp4Vs8TkmwI5WbQptMg35u5epHdw89IIyFM=",
+  "Source": "SmartCollaboration.API",
+  "BasePath": "_content/SmartCollaboration.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
