@@ -79,7 +79,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "SmartCollaboration API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "织云协同 ERP API", Version = "v1" });
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "JWT Bearer Token. Example: Bearer {token}",

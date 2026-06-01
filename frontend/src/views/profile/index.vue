@@ -3,7 +3,7 @@
     <!-- 新用户完善信息提示 -->
     <div v-if="isNewUser" class="profile-completion-banner">
       <el-icon :size="20"><WarningFilled /></el-icon>
-      <span>欢迎使用 Nebula！请完善您的个人信息，以便同事更好地认识您。</span>
+      <span>欢迎使用 织云协同 ERP！请完善您的个人信息，以便同事更好地认识您。</span>
     </div>
 
     <!-- Header -->

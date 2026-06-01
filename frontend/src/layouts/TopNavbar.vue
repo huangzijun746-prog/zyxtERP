@@ -108,7 +108,7 @@ const username = computed(() => {
   try { return JSON.parse(localStorage.getItem('user_info') || '{}').username || 'User' } catch { return 'User' }
 })
 const userEmail = computed(() => {
-  try { return JSON.parse(localStorage.getItem('user_info') || '{}').email || 'user@nebula.io' } catch { return 'user@nebula.io' }
+  try { return JSON.parse(localStorage.getItem('user_info') || '{}').email || 'user@zhiyun.cn' } catch { return 'user@zhiyun.cn' }
 })
 
 const breadcrumbs = computed(() =>
