@@ -1,6 +1,13 @@
 import { ref, onMounted, onUnmounted, watch, type Ref } from 'vue'
 import * as echarts from 'echarts'
 
+export function makeChart(el: HTMLElement): echarts.ECharts {
+  const instance = echarts.init(el)
+  const ro = new ResizeObserver(() => instance.resize())
+  ro.observe(el)
+  return instance
+}
+
 export function useECharts(
   containerRef: Ref<HTMLElement | null>,
   options: () => echarts.EChartsOption

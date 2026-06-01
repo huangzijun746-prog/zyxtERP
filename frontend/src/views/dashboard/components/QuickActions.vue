@@ -2,40 +2,73 @@
   <div class="glass-panel quick-panel">
     <div class="panel-head">
       <h3 class="panel-title">快捷操作</h3>
-      <span class="panel-hint">hover 发光</span>
     </div>
-    <div class="quick-grid">
+    <div class="quick-grid" :class="`quick-${role}`">
       <button
         v-for="act in actions"
         :key="act.label"
         class="quick-btn"
-        :style="{ '--btn-color': act.color, '--btn-glow': act.glow }"
         @click="go(act.route)"
       >
         <div class="qb-icon">
-          <el-icon :size="22"><component :is="act.icon" /></el-icon>
+          <el-icon :size="20"><component :is="act.icon" /></el-icon>
         </div>
         <span class="qb-label">{{ act.label }}</span>
-        <span class="qb-key">{{ act.key }}</span>
       </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { DocumentAdd, Plus, Upload, Promotion, User, TrendCharts } from '@element-plus/icons-vue'
+import {
+  Plus, Top, Bottom, DocumentAdd, TrendCharts, User,
+  List, Bell, FolderAdd, Upload, DataAnalysis,
+} from '@element-plus/icons-vue'
 
 const router = useRouter()
 
-const actions = [
-  { label: '发起审批', icon: DocumentAdd, route: '/approval/list', color: '#6366f1', glow: 'rgba(99,102,241,0.4)', key: 'A' },
-  { label: '创建任务', icon: Plus, route: '/task/list', color: '#10b981', glow: 'rgba(16,185,129,0.4)', key: 'T' },
-  { label: '上传文件', icon: Upload, route: '/file/manage', color: '#22d3ee', glow: 'rgba(34,211,238,0.4)', key: 'U' },
-  { label: '发布公告', icon: Promotion, route: '/notice/publish', color: '#f59e0b', glow: 'rgba(245,158,11,0.4)', key: 'N' },
-  { label: '添加成员', icon: User, route: '/organization/employees', color: '#a78bfa', glow: 'rgba(167,139,250,0.4)', key: 'M' },
-  { label: '数据报表', icon: TrendCharts, route: '/statistics/overview', color: '#f43f5e', glow: 'rgba(244,63,94,0.4)', key: 'R' },
+const userInfo = computed(() => {
+  try { return JSON.parse(localStorage.getItem('user_info') || '{}') } catch { return {} }
+})
+const roles = computed<string[]>(() => userInfo.value.roles || [])
+const isSuperAdmin = computed(() => roles.value.includes('超级管理员'))
+const isAdmin = computed(() => roles.value.includes('管理员') && !isSuperAdmin.value)
+const role = computed(() => isSuperAdmin.value ? 'super' : isAdmin.value ? 'admin' : 'user')
+
+interface Action { label: string; icon: any; route: string }
+
+const superActions: Action[] = [
+  { label: '新增商品', icon: Plus, route: '/product/list' },
+  { label: '入库操作', icon: Top, route: '/inventory/stock-in' },
+  { label: '出库操作', icon: Bottom, route: '/inventory/stock-out' },
+  { label: '发起审批', icon: DocumentAdd, route: '/approval/list' },
+  { label: '添加员工', icon: User, route: '/organization/employees' },
+  { label: '数据报表', icon: TrendCharts, route: '/statistics/overview' },
 ]
+
+const adminActions: Action[] = [
+  { label: '新增商品', icon: Plus, route: '/product/list' },
+  { label: '入库操作', icon: Top, route: '/inventory/stock-in' },
+  { label: '出库操作', icon: Bottom, route: '/inventory/stock-out' },
+  { label: '发起审批', icon: DocumentAdd, route: '/approval/list' },
+  { label: '添加员工', icon: User, route: '/organization/employees' },
+  { label: '数据报表', icon: TrendCharts, route: '/statistics/overview' },
+]
+
+const userActions: Action[] = [
+  { label: '新建任务', icon: List, route: '/task/list' },
+  { label: '发起审批', icon: DocumentAdd, route: '/approval/list' },
+  { label: '查看公告', icon: Bell, route: '/notice/list' },
+  { label: '上传文件', icon: Upload, route: '/file' },
+]
+
+const actions = computed(() => {
+  if (isSuperAdmin.value) return superActions
+  if (isAdmin.value) return adminActions
+  return userActions
+})
 
 function go(route: string) {
   if (route) router.push(route)
@@ -44,87 +77,60 @@ function go(route: string) {
 
 <style lang="scss" scoped>
 .glass-panel {
-  background: #0f0f22;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
   padding: 22px 24px;
-  backdrop-filter: blur(12px);
-  &:hover { border-color: rgba(255,255,255,0.1); }
+  &:hover { border-color: #ddd; }
 }
 .panel-head {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 16px;
 }
-.panel-title { font-size: 15px; font-weight: 700; color: #fff; margin: 0; letter-spacing: -0.2px; }
-.panel-hint { font-size: 11px; color: rgba(255,255,255,0.38); }
+.panel-title { font-size: 15px; font-weight: 700; color: #1a1a1a; margin: 0; }
 
 .quick-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
   gap: 12px;
+  &.quick-super,
+  &.quick-admin { grid-template-columns: repeat(6, 1fr); }
+  &.quick-user  { grid-template-columns: repeat(4, 1fr); }
 }
 .quick-btn {
-  position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 18px 10px 14px;
-  background: #15152d;
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 16px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
   cursor: pointer;
   font-family: inherit;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse at center, var(--btn-glow) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity 0.35s ease;
-  }
+  transition: all 0.2s;
 
   &:hover {
-    transform: translateY(-4px) scale(1.02);
-    background: #1a1a38;
-    border-color: rgba(255,255,255,0.1);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px var(--btn-glow);
-    &::before { opacity: 0.5; }
-    .qb-icon {
-      transform: scale(1.1);
-      box-shadow: 0 0 20px var(--btn-glow);
-    }
-    .qb-key { opacity: 1; }
+    background: #f0f0f0;
+    border-color: #ddd;
+    transform: translateY(-2px);
   }
-
-  &:active {
-    transform: translateY(-2px) scale(0.98);
-    transition: all 0.1s ease;
-  }
+  &:active { transform: translateY(0); }
 }
 .qb-icon {
-  width: 48px; height: 48px;
-  border-radius: 14px;
-  background: var(--btn-color);
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: #1a1a1a;
   color: #fff;
   display: flex; align-items: center; justify-content: center;
-  position: relative; z-index: 1;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s;
 }
+.quick-btn:hover .qb-icon { transform: scale(1.05); }
 .qb-label {
-  font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.8);
-  position: relative; z-index: 1;
-  letter-spacing: 0.2px;
-}
-.qb-key {
-  font-size: 10px; color: rgba(255,255,255,0.35);
-  border: 1px solid rgba(255,255,255,0.15); border-radius: 4px;
-  padding: 1px 4px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  position: relative; z-index: 1;
+  font-size: 12px; font-weight: 500; color: #333;
 }
 
 @media (max-width: 900px) {
-  .quick-grid { grid-template-columns: repeat(3, 1fr); }
+  .quick-grid {
+    &.quick-super,
+    &.quick-admin { grid-template-columns: repeat(3, 1fr); }
+    &.quick-user  { grid-template-columns: repeat(2, 1fr); }
+  }
 }
 </style>

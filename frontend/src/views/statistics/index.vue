@@ -138,9 +138,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, shallowRef } from 'vue'
+import * as echarts from 'echarts'
 import { getDashboard, getTaskStatistics, getApprovalStatistics, getOrgOverview, type DashboardData, type TaskStatistics, type ApprovalStatistics, type OrgOverview } from '@/api/statistics'
-import { useECharts } from '@/composables/useECharts'
 
 const dashboard = ref<DashboardData | null>(null)
 const taskStats = ref<TaskStatistics | null>(null)
@@ -156,7 +156,33 @@ const deptChartRef = ref<HTMLDivElement>()
 const positionChartRef = ref<HTMLDivElement>()
 const statusChartRef = ref<HTMLDivElement>()
 
-const { makeChart } = useECharts()
+// Track all chart instances + resize observers for cleanup
+const charts: { inst: echarts.ECharts; ro: ResizeObserver }[] = []
+
+function initChart(el: HTMLElement): echarts.ECharts {
+  const inst = echarts.init(el)
+  const ro = new ResizeObserver(() => inst.resize())
+  ro.observe(el)
+  charts.push({ inst, ro })
+  return inst
+}
+
+function disposeAllCharts() {
+  for (const { inst, ro } of charts) {
+    ro.disconnect()
+    inst.dispose()
+  }
+  charts.length = 0
+}
+
+function disposeChartAt(el: HTMLElement) {
+  const idx = charts.findIndex(c => c.inst.getDom() === el)
+  if (idx !== -1) {
+    const [{ inst, ro }] = charts.splice(idx, 1)
+    ro.disconnect()
+    inst.dispose()
+  }
+}
 
 onMounted(async () => {
   const [d, t, a, o] = await Promise.all([
@@ -171,6 +197,10 @@ onMounted(async () => {
   orgOverview.value = o
   await nextTick()
   renderCharts()
+})
+
+onUnmounted(() => {
+  disposeAllCharts()
 })
 
 async function loadTaskStats() {
@@ -193,8 +223,10 @@ function renderCharts() {
 
 function renderTaskChart() {
   if (!taskChartRef.value || !taskStats.value) return
+  disposeChartAt(taskChartRef.value)
   const data = taskStats.value.monthlyTrend
-  const chart = makeChart(taskChartRef.value)
+  if (!data.length) return
+  const chart = initChart(taskChartRef.value)
   chart.setOption({
     tooltip: { trigger: 'axis' },
     grid: { left: 40, right: 20, top: 20, bottom: 30 },
@@ -211,8 +243,10 @@ function renderTaskChart() {
 
 function renderApprovalChart() {
   if (!approvalChartRef.value || !approvalStats.value) return
+  disposeChartAt(approvalChartRef.value)
   const data = approvalStats.value.monthlyTrend
-  const chart = makeChart(approvalChartRef.value)
+  if (!data.length) return
+  const chart = initChart(approvalChartRef.value)
   chart.setOption({
     tooltip: { trigger: 'axis' },
     grid: { left: 40, right: 20, top: 20, bottom: 30 },
@@ -230,7 +264,8 @@ function renderOrgCharts() {
   if (!orgOverview.value) return
 
   if (deptChartRef.value) {
-    const c = makeChart(deptChartRef.value)
+    disposeChartAt(deptChartRef.value)
+    const c = initChart(deptChartRef.value)
     c.setOption({
       tooltip: { trigger: 'item' },
       series: [{
@@ -242,7 +277,8 @@ function renderOrgCharts() {
   }
 
   if (positionChartRef.value) {
-    const c = makeChart(positionChartRef.value)
+    disposeChartAt(positionChartRef.value)
+    const c = initChart(positionChartRef.value)
     c.setOption({
       tooltip: { trigger: 'axis' },
       grid: { left: 80, right: 20, top: 10, bottom: 20 },
@@ -257,7 +293,8 @@ function renderOrgCharts() {
   }
 
   if (statusChartRef.value) {
-    const c = makeChart(statusChartRef.value)
+    disposeChartAt(statusChartRef.value)
+    const c = initChart(statusChartRef.value)
     c.setOption({
       tooltip: { trigger: 'item' },
       series: [{

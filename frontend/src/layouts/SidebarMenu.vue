@@ -6,7 +6,7 @@
         <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
           <defs>
             <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36">
-              <stop stop-color="#6366f1" /><stop offset="1" stop-color="#a78bfa" />
+              <stop stop-color="#444" /><stop offset="1" stop-color="#666" />
             </linearGradient>
           </defs>
           <rect width="36" height="36" rx="10" fill="url(#brandGrad)" />
@@ -14,47 +14,51 @@
           <circle cx="18" cy="15.5" r="3.5" fill="#fff" opacity="0.9" />
         </svg>
       </div>
-      <span v-show="!isCollapse" class="brand-name">Nebula</span>
+      <span v-show="!isCollapse" class="brand-name">织云</span>
     </div>
 
-    <!-- 菜单 -->
+    <!-- 动态菜单（根据角色权限渲染） -->
     <el-menu
       :default-active="route.path"
       :collapse="isCollapse"
       :collapse-transition="false"
       background-color="transparent"
-      text-color="rgba(255,255,255,0.58)"
+      text-color="#aaa"
       active-text-color="#fff"
       class="nav-menu"
     >
-      <template v-for="item in menuList" :key="item.key">
+      <template v-for="item in permissionStore.menus" :key="item.id">
+        <!-- 目录：有子菜单 -->
         <el-sub-menu
-          v-if="item.children?.length"
-          :index="item.key"
+          v-if="item.type === 'Directory' && item.children?.length"
+          :index="String(item.id)"
           :popper-class="isCollapse ? 'nav-popper' : ''"
         >
           <template #title>
             <div class="menu-item">
-              <el-icon class="menu-item-icon"><component :is="item.icon" /></el-icon>
-              <span class="menu-item-label">{{ item.label }}</span>
-              <span v-if="item.badge" class="menu-badge">{{ item.badge }}</span>
+              <el-icon class="menu-item-icon"><component :is="iconMap[item.icon ?? ''] || MenuIcon" /></el-icon>
+              <span class="menu-item-label">{{ item.name }}</span>
             </div>
           </template>
           <el-menu-item
             v-for="child in item.children"
-            :key="child.key"
-            :index="child.route || child.key"
-            @click="go(child.route)"
+            :key="child.id"
+            :index="'/' + resolveMenuPath(item, child)"
+            @click="go('/' + resolveMenuPath(item, child))"
           >
-            {{ child.label }}
+            {{ child.name }}
           </el-menu-item>
         </el-sub-menu>
 
-        <el-menu-item v-else :index="item.route || item.key" @click="go(item.route)">
+        <!-- 顶级菜单项 -->
+        <el-menu-item
+          v-else-if="item.type !== 'Button'"
+          :index="normalizePath(item.path)"
+          @click="go(normalizePath(item.path))"
+        >
           <div class="menu-item">
-            <el-icon class="menu-item-icon"><component :is="item.icon" /></el-icon>
-            <span class="menu-item-label">{{ item.label }}</span>
-            <span v-if="item.badge" class="menu-badge">{{ item.badge }}</span>
+            <el-icon class="menu-item-icon"><component :is="iconMap[item.icon ?? ''] || MenuIcon" /></el-icon>
+            <span class="menu-item-label">{{ item.name }}</span>
           </div>
         </el-menu-item>
       </template>
@@ -65,7 +69,7 @@
       <el-avatar :size="34" :icon="UserFilled" class="user-avatar-mini" />
       <div v-show="!isCollapse" class="user-meta">
         <div class="user-name-text">{{ username }}</div>
-        <div class="user-status">在线</div>
+        <div class="user-status">{{ userRole }}</div>
       </div>
       <div v-show="!isCollapse" class="user-status-dot"></div>
     </div>
@@ -76,54 +80,50 @@
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
-  HomeFilled, UserFilled, List, DocumentChecked,
-  Bell, FolderOpened, DataAnalysis, Setting, Grid, ChatDotRound,
+  HomeFilled, UserFilled, DocumentChecked,
+  DataAnalysis, Setting, Grid,
+  Goods, Box, Shop, Monitor, Sell, Brush,
+  OfficeBuilding, List, Bell, Folder, Document,
+  Menu as MenuIcon,
 } from '@element-plus/icons-vue'
+import { usePermissionStore } from '@/stores/permission'
+import type { MenuInfo } from '@/api/auth'
 
 defineProps<{ isCollapse: boolean }>()
 defineEmits<{ toggle: [] }>()
 
 const router = useRouter()
 const route = useRoute()
+const permissionStore = usePermissionStore()
+
+const iconMap: Record<string, any> = {
+  HomeFilled, OfficeBuilding, List, DocumentChecked,
+  Bell, Folder, Setting, Document, DataAnalysis,
+  Goods, Box, Shop, Monitor, Sell, Brush,
+  Grid, UserFilled,
+}
 
 const username = computed(() => {
   try { return JSON.parse(localStorage.getItem('user_info') || '{}').username || 'User' } catch { return 'User' }
 })
 
-interface MenuItem {
-  key: string
-  label: string
-  icon: any
-  route?: string
-  badge?: string
-  children?: MenuItem[]
+const userRole = computed(() => {
+  try { return JSON.parse(localStorage.getItem('user_info') || '{}').roleName || '' } catch { return '' }
+})
+
+// Ensure path starts with exactly one "/"
+function normalizePath(path?: string): string {
+  return '/' + (path || '').replace(/^\/+|\/+$/g, '')
 }
 
-const menuList: MenuItem[] = [
-  { key: '/dashboard', label: '工作台', icon: HomeFilled, route: '/dashboard' },
-  {
-    key: 'org', label: '组织架构', icon: Grid,
-    children: [
-      { key: 'dept', label: '部门管理', icon: Grid, route: '/organization/departments' },
-      { key: 'emp', label: '员工管理', icon: UserFilled, route: '/organization/employees' },
-      { key: 'contacts', label: '通讯录', icon: ChatDotRound, route: '/organization/contacts' },
-    ],
-  },
-  { key: '/task/list', label: '任务协同', icon: List, route: '/task/list' },
-  { key: '/approval/list', label: '审批中心', icon: DocumentChecked, route: '/approval/list' },
-  { key: '/notice/list', label: '消息通知', icon: Bell, route: '/notice/list' },
-  { key: '/file/manage', label: '文件中心', icon: FolderOpened, route: '/file/manage' },
-  { key: '/statistics/overview', label: '数据统计', icon: DataAnalysis, route: '/statistics/overview' },
-  {
-    key: 'settings', label: '系统设置', icon: Setting,
-    children: [
-      { key: 'roles', label: '角色权限', icon: Setting, route: '/system/roles' },
-      { key: 'logs', label: '操作日志', icon: Setting, route: '/log/operation' },
-    ],
-  },
-]
+// Resolve full path: parent path + child path
+function resolveMenuPath(parent: MenuInfo, child: MenuInfo): string {
+  const parentPath = (parent.path || '').replace(/^\/+|\/+$/g, '')
+  const childPath = (child.path || '').replace(/^\/+|\/+$/g, '')
+  return parentPath ? `${parentPath}/${childPath}` : childPath
+}
 
-function go(path?: string) {
+function go(path: string) {
   if (path) router.push(path)
 }
 </script>
@@ -133,11 +133,7 @@ function go(path?: string) {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: rgba(13, 13, 28, 0.85);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 18px;
+  background: #1a1a1a;
   overflow: hidden;
 }
 
@@ -148,7 +144,7 @@ function go(path?: string) {
   align-items: center;
   padding: 0 18px;
   gap: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #2a2a2a;
   flex-shrink: 0;
   &.collapsed { justify-content: center; padding: 0; }
 }
@@ -175,25 +171,25 @@ function go(path?: string) {
     height: 40px;
     line-height: 40px;
     margin: 2px 0;
-    border-radius: 10px;
+    border-radius: 8px;
     font-size: 13px;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    color: #aaa !important;
+    transition: all 0.15s;
 
     &:hover {
-      color: rgba(255, 255, 255, 0.9) !important;
-      background: rgba(255, 255, 255, 0.05) !important;
+      color: #fff !important;
+      background: #2a2a2a !important;
     }
   }
 
   :deep(.el-menu-item.is-active) {
     color: #fff !important;
-    background: rgba(99, 102, 241, 0.2) !important;
+    background: #333 !important;
     font-weight: 600;
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
   }
 
   :deep(.el-sub-menu__icon-arrow) {
-    color: rgba(255, 255, 255, 0.3) !important;
+    color: #999 !important;
   }
 
   :deep(.el-menu--inline) {
@@ -215,64 +211,50 @@ function go(path?: string) {
 }
 .menu-item-icon { font-size: 18px; flex-shrink: 0; }
 .menu-item-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.menu-badge {
-  margin-left: auto;
-  background: #f43f5e;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 8px;
-  line-height: 1.4;
-  min-width: 18px;
-  text-align: center;
-}
 
 // ========== User footer ==========
 .sidebar-user {
   padding: 12px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid #2a2a2a;
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.2s;
-  &:hover { background: rgba(255, 255, 255, 0.03); }
+  transition: background 0.15s;
+  &:hover { background: #222; }
   &.collapsed { justify-content: center; padding: 12px; }
 }
 .user-avatar-mini {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: #444;
   flex-shrink: 0;
 }
 .user-meta { flex: 1; min-width: 0; }
-.user-name-text { font-size: 13px; color: #fff; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-status { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 1px; }
+.user-name-text { font-size: 13px; color: #eee; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-status { font-size: 11px; color: #999; margin-top: 1px; }
 .user-status-dot {
   width: 8px; height: 8px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+  background: #4CAF50;
 }
 
 // ========== Popper ==========
 :deep(.nav-popper) {
-  background: rgba(18, 18, 34, 0.96) !important;
-  backdrop-filter: blur(40px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 14px !important;
+  background: #1a1a1a !important;
+  border: 1px solid #333 !important;
+  border-radius: 10px !important;
   padding: 6px !important;
 
   .el-menu--popup {
     background: transparent !important;
   }
   .el-menu-item {
-    color: rgba(255,255,255,0.7) !important;
-    border-radius: 8px;
+    color: #aaa !important;
+    border-radius: 6px;
     margin: 2px 4px;
     &:hover {
       color: #fff !important;
-      background: rgba(255,255,255,0.08) !important;
+      background: #2a2a2a !important;
     }
   }
 }

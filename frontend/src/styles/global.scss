@@ -1,5 +1,5 @@
 // ==========================================
-//  Nebula Global Styles
+//  织云 ERP Global Styles — 黑白简约
 // ==========================================
 
 * {
@@ -15,106 +15,130 @@ html, body, #app {
     Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #0a0a15;
-  color: rgba(255, 255, 255, 0.93);
+  background: #f5f5f5;
+  color: #1a1a1a;
 }
 
 a {
   text-decoration: none;
-  color: #6366f1;
+  color: #1a1a1a;
   transition: color 0.2s ease;
-  &:hover { color: #8b5cf6; }
+  &:hover { color: #555; }
 }
 
 // ========== 滚动条 ==========
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: #ccc;
   border-radius: 10px;
-  &:hover { background: rgba(255, 255, 255, 0.18); }
+  &:hover { background: #aaa; }
 }
 ::-webkit-scrollbar-track { background: transparent; }
 
 // ========== Element Plus 全局覆盖 ==========
 .el-card {
-  background: #0f0f22 !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5) !important;
-  color: rgba(255, 255, 255, 0.93);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover {
-    border-color: rgba(255, 255, 255, 0.11) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
-  }
+  background: #fff !important;
+  border: 1px solid #e8e8e8 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  color: #1a1a1a;
 
   .el-card__header {
-    padding: 18px 22px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
     font-weight: 600;
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.85);
+    color: #1a1a1a;
   }
 
-  .el-card__body { padding: 22px; }
+  .el-card__body { padding: 20px; }
 }
 
 .el-button {
-  border-radius: 10px;
+  border-radius: 8px;
   font-weight: 500;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
 }
 
 .el-button--primary {
-  --el-button-bg-color: #6366f1;
-  --el-button-border-color: #6366f1;
-  --el-button-hover-bg-color: #818cf8;
-  --el-button-hover-border-color: #818cf8;
-  --el-button-active-bg-color: #4f46e5;
+  --el-button-bg-color: #1a1a1a;
+  --el-button-border-color: #1a1a1a;
+  --el-button-hover-bg-color: #333;
+  --el-button-hover-border-color: #333;
+  --el-button-active-bg-color: #000;
+  --el-button-text-color: #fff;
 }
 
-// ========== Element Plus dark popups ==========
+// ========== Element Plus light overrides ==========
 .el-popover,
 .el-dropdown__popper {
-  background: #15152d !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7) !important;
+  background: #fff !important;
+  border: 1px solid #e8e8e8 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
 .el-dialog {
-  background: #0f0f22 !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  border-radius: 18px !important;
-  .el-dialog__header { border-bottom: 1px solid rgba(255,255,255,0.05); }
+  background: #fff !important;
+  border: 1px solid #e8e8e8 !important;
+  border-radius: 12px !important;
+  .el-dialog__header { border-bottom: 1px solid #f0f0f0; }
 }
 
 .el-table {
-  --el-table-bg-color: #0f0f22;
-  --el-table-tr-bg-color: #0f0f22;
-  --el-table-header-bg-color: #0d0d1c;
-  --el-table-border-color: rgba(255,255,255,0.05);
-  --el-table-text-color: rgba(255,255,255,0.85);
-  --el-table-header-text-color: rgba(255,255,255,0.65);
-  --el-table-row-hover-bg-color: #15152d;
+  --el-table-bg-color: #fff;
+  --el-table-tr-bg-color: #fff;
+  --el-table-header-bg-color: #fafafa;
+  --el-table-border-color: #f0f0f0;
+  --el-table-text-color: #1a1a1a;
+  --el-table-header-text-color: #666;
+  --el-table-row-hover-bg-color: #f8f8f8;
 }
 
 .el-input__wrapper {
-  background: #0d0d1c !important;
-  border: 1px solid rgba(255,255,255,0.07) !important;
+  background: #fff !important;
+  border: 1px solid #e0e0e0 !important;
   box-shadow: none !important;
+  border-radius: 8px !important;
 }
-.el-input__inner { color: rgba(255,255,255,0.85); }
+.el-input__inner { color: #1a1a1a; }
+.el-input__wrapper:hover { border-color: #ccc !important; }
+.el-input__wrapper.is-focus { border-color: #1a1a1a !important; }
 
 .el-select-dropdown,
 .el-picker-panel {
-  background: #15152d !important;
-  border: 1px solid rgba(255,255,255,0.07) !important;
+  background: #fff !important;
+  border: 1px solid #e8e8e8 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
 }
 
 .el-message-box {
-  background: #0f0f22 !important;
-  border: 1px solid rgba(255,255,255,0.07) !important;
+  background: #fff !important;
+  border: 1px solid #e8e8e8 !important;
+}
+
+// ========== Pagination ==========
+.el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: #fff;
+  --el-pagination-text-color: #333;
+  --el-pagination-hover-color: #1a1a1a;
+}
+
+// ========== Form labels ==========
+.el-form-item__label {
+  color: #333 !important;
+}
+
+// ========== Tree ==========
+.el-tree {
+  --el-tree-node-hover-bg-color: #f5f5f5;
+  background: transparent;
+  color: #1a1a1a;
+}
+
+// ========== Tabs ==========
+.el-tabs__item {
+  color: #666;
+  &.is-active { color: #1a1a1a; }
 }

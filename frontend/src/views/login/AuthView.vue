@@ -42,6 +42,22 @@
               </el-button>
             </el-form-item>
           </el-form>
+
+          <!-- 快速登录 -->
+          <div class="quick-login">
+            <p class="quick-login-title">快速登录测试账户</p>
+            <div class="quick-login-btns">
+              <el-button size="small" @click="quickLogin('admin', 'admin123')" :loading="authStore.loading">
+                超级管理员
+              </el-button>
+              <el-button size="small" @click="quickLogin('manager', 'admin123')" :loading="authStore.loading">
+                管理员
+              </el-button>
+              <el-button size="small" @click="quickLogin('user', 'user123')" :loading="authStore.loading">
+                普通用户
+              </el-button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -70,6 +86,13 @@
                 placeholder="手机号码"
                 :prefix-icon="Phone"
               />
+            </el-form-item>
+            <el-form-item label="角色" prop="roleId">
+              <el-select v-model="registerForm.roleId" style="width:100%" placeholder="选择角色层级">
+                <el-option label="普通用户 — 基础功能" :value="4" />
+                <el-option label="管理员 — 业务管理" :value="2" />
+                <el-option label="超级管理员 — 全部权限" :value="1" />
+              </el-select>
             </el-form-item>
             <el-form-item prop="code">
               <div class="code-row">
@@ -222,6 +245,15 @@ async function handleLogin() {
   }
 }
 
+async function quickLogin(username: string, password: string) {
+  try {
+    await authStore.login({ username, password })
+    router.push('/dashboard')
+  } catch (err: any) {
+    ElMessage.error(err.message || '登录失败')
+  }
+}
+
 // --- 注册表单 ---
 const registerFormRef = ref<FormInstance>()
 const registerLoading = ref(false)
@@ -232,6 +264,7 @@ let countdownTimer: number | null = null
 const registerForm = reactive({
   username: '',
   phone: '',
+  roleId: 4,
   code: '',
   password: '',
   confirmPassword: '',
@@ -328,6 +361,7 @@ async function handleRegister() {
       code: registerForm.code,
       password: registerForm.password,
       confirmPassword: registerForm.confirmPassword,
+      roleId: registerForm.roleId,
     })
     ElMessage.success('注册成功，请登录')
     switchToLogin()
@@ -398,10 +432,10 @@ async function handleRegister() {
   height: 44px;
   font-size: 15px;
   letter-spacing: 4px;
-  --el-button-bg-color: #3370ff;
-  --el-button-border-color: #3370ff;
-  --el-button-hover-bg-color: #2860e1;
-  --el-button-hover-border-color: #2860e1;
+  --el-button-bg-color: #1a1a1a;
+  --el-button-border-color: #1a1a1a;
+  --el-button-hover-bg-color: #333;
+  --el-button-hover-border-color: #333;
 }
 
 // ========== 滑动覆盖层 ==========
@@ -411,7 +445,7 @@ async function handleRegister() {
   left: 50%;
   width: 50%;
   height: 100%;
-  background: linear-gradient(135deg, #3370ff 0%, #5b4dff 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -445,9 +479,9 @@ async function handleRegister() {
 
 .overlay-btn {
   --el-button-bg-color: transparent;
-  --el-button-border-color: rgba(255, 255, 255, 0.7);
+  --el-button-border-color: #333;
   --el-button-text-color: #fff;
-  --el-button-hover-bg-color: rgba(255, 255, 255, 0.15);
+  --el-button-hover-bg-color: #bbb;
   --el-button-hover-border-color: #fff;
   --el-button-hover-text-color: #fff;
   border-radius: 8px;
@@ -475,8 +509,8 @@ async function handleRegister() {
 
 .mock-code-tip {
   text-align: center;
-  background: #f0f5ff;
-  border: 1px dashed #3370ff;
+  background: #f5f5f5;
+  border: 1px dashed #1a1a1a;
   border-radius: 6px;
   padding: 8px 12px;
   margin-bottom: 18px;
@@ -487,7 +521,7 @@ async function handleRegister() {
 .mock-code-value {
   font-weight: 700;
   font-size: 16px;
-  color: #3370ff;
+  color: #1a1a1a;
   letter-spacing: 4px;
   user-select: all;
 }
@@ -501,6 +535,32 @@ async function handleRegister() {
 .code-tip-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+// ========== 快速登录 ==========
+.quick-login {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed #e0e0e0;
+}
+
+.quick-login-title {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.quick-login-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.quick-login-btns .el-button {
+  font-size: 12px;
+  border-radius: 6px;
 }
 
 // ========== 动画 ==========
@@ -549,6 +609,47 @@ async function handleRegister() {
 
   .is-register .overlay-panel {
     transform: none;
+  }
+}
+</style>
+
+<!-- 覆盖全局暗色主题：认证页保持白色输入框 -->
+<style lang="scss">
+.auth-page {
+  .el-input__wrapper {
+    background: #fff !important;
+    border-color: #dcdfe6 !important;
+    box-shadow: none !important;
+  }
+
+  .el-input__inner {
+    color: #1f2329 !important;
+
+    &::placeholder {
+      color: #c0c4cc !important;
+    }
+  }
+
+  .el-input__suffix,
+  .el-input__prefix {
+    color: #a8abb2 !important;
+  }
+
+  .el-form-item__error {
+    color: #f56c6c;
+  }
+
+  .el-checkbox__label {
+    color: #606266 !important;
+  }
+
+  .el-checkbox__inner {
+    background: #fff !important;
+    border-color: #dcdfe6 !important;
+  }
+
+  .el-form-item__label {
+    color: #1f2329 !important;
   }
 }
 </style>

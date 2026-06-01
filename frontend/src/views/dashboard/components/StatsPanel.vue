@@ -1,51 +1,71 @@
 <template>
-  <div class="stats-grid">
+  <div class="stats-grid" :class="`stats-${role}`">
     <div
       v-for="stat in stats"
       :key="stat.id"
       class="stat-tile"
-      :style="{ '--tile-accent': stat.color, '--tile-glow': stat.glow }"
       @mouseenter="hoveredCard = stat.id"
       @mouseleave="hoveredCard = null"
     >
-      <div class="tile-icon-wrap">
-        <div class="tile-icon">
-          <el-icon :size="20"><component :is="stat.icon" /></el-icon>
-        </div>
+      <div class="tile-label">{{ stat.label }}</div>
+      <div class="tile-value">
+        <AnimatedNumber :target="stat.value" :duration="1200" :decimals="stat.decimals" />
+        <span class="tile-unit">{{ stat.unit }}</span>
       </div>
-      <div class="tile-content">
-        <div class="tile-value">
-          <AnimatedNumber :target="stat.value" :duration="1200" :decimals="stat.decimals" />
-          <span class="tile-unit">{{ stat.unit }}</span>
-        </div>
-        <div class="tile-label">{{ stat.label }}</div>
-        <div class="tile-trend" :class="stat.up ? 'up' : 'down'">
-          <el-icon :size="12"><component :is="stat.up ? 'CaretTop' : 'CaretBottom'" /></el-icon>
-          {{ stat.change }}%
-          <span class="tile-vs">vs 上周</span>
-        </div>
-      </div>
-      <div class="tile-glow" v-if="hoveredCard === stat.id"></div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import {
-  User, DocumentChecked, TrendCharts, ChatDotRound, Clock, CaretTop, CaretBottom,
-} from '@element-plus/icons-vue'
+import { computed, ref, onMounted } from 'vue'
+import { getProducts } from '@/api/product'
+import { getStockList, getWarehouses, getChecks } from '@/api/inventory'
 import AnimatedNumber from './AnimatedNumber.vue'
 
-const hoveredCard = ref<string | null>(null)
+const userInfo = computed(() => {
+  try { return JSON.parse(localStorage.getItem('user_info') || '{}') } catch { return {} }
+})
+const roles = computed<string[]>(() => userInfo.value.roles || [])
+const isSuperAdmin = computed(() => roles.value.includes('超级管理员'))
+const isAdmin = computed(() => roles.value.includes('管理员') && !isSuperAdmin.value)
+const role = computed(() => isSuperAdmin.value ? 'super' : isAdmin.value ? 'admin' : 'user')
 
-const stats = [
-  { id: 'users', label: '在线用户', value: 0, unit: '', decimals: 0, color: '#6366f1', glow: 'rgba(99,102,241,0.3)', icon: User, up: true, change: 0 },
-  { id: 'approval', label: '今日审批', value: 0, unit: '', decimals: 0, color: '#f59e0b', glow: 'rgba(245,158,11,0.3)', icon: DocumentChecked, up: true, change: 0 },
-  { id: 'progress', label: '项目完成率', value: 0, unit: '%', decimals: 1, color: '#10b981', glow: 'rgba(16,185,129,0.3)', icon: TrendCharts, up: true, change: 0 },
-  { id: 'messages', label: '消息数量', value: 0, unit: '', decimals: 0, color: '#22d3ee', glow: 'rgba(34,211,238,0.3)', icon: ChatDotRound, up: false, change: 0 },
-  { id: 'active', label: '系统活跃度', value: 0, unit: '%', decimals: 1, color: '#a78bfa', glow: 'rgba(167,139,250,0.3)', icon: Clock, up: true, change: 0 },
-]
+const hoveredCard = ref<string | null>(null)
+const stats = ref<{ id: string; label: string; value: number; unit: string; decimals: number }[]>([])
+
+onMounted(async () => {
+  if (isSuperAdmin.value || isAdmin.value) {
+    stats.value = [
+      { id: 'products', label: '商品总数', value: 0, unit: '款', decimals: 0 },
+      { id: 'stock', label: '库存总量', value: 0, unit: '件', decimals: 0 },
+      { id: 'warehouse', label: '仓库数量', value: 0, unit: '个', decimals: 0 },
+      { id: 'lowStock', label: '低库存预警', value: 0, unit: '项', decimals: 0 },
+      { id: 'checks', label: '盘点任务', value: 0, unit: '项', decimals: 0 },
+    ]
+    try {
+      const [products, allStock, lowStock, warehouses, checks] = await Promise.all([
+        getProducts({ page: 1, pageSize: 1 }),
+        getStockList({ page: 1, pageSize: 1 }),
+        getStockList({ page: 1, pageSize: 1, lowStockOnly: true }),
+        getWarehouses({ page: 1, pageSize: 1 }),
+        getChecks({ page: 1, pageSize: 1 }),
+      ])
+      stats.value[0].value = products.total
+      stats.value[1].value = allStock.total
+      stats.value[2].value = warehouses.total
+      stats.value[3].value = lowStock.total
+      stats.value[4].value = checks.total
+    } catch { /* ignore */ }
+  } else {
+    stats.value = [
+      { id: 'tasks', label: '我的任务', value: 0, unit: '项', decimals: 0 },
+      { id: 'pending', label: '待我审批', value: 0, unit: '条', decimals: 0 },
+      { id: 'notices', label: '未读通知', value: 0, unit: '条', decimals: 0 },
+      { id: 'files', label: '共享文件', value: 0, unit: '个', decimals: 0 },
+      { id: 'done', label: '本周完成', value: 0, unit: '项', decimals: 0 },
+    ]
+  }
+})
 </script>
 
 <style lang="scss" scoped>
@@ -56,52 +76,22 @@ const stats = [
 }
 
 .stat-tile {
-  position: relative;
-  background: #0f0f22;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 16px;
-  padding: 18px 20px;
-  cursor: default;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
 
   &:hover {
-    transform: translateY(-3px);
-    background: #15152d;
-    border-color: rgba(255,255,255,0.1);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    border-color: #ccc;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
 }
 
-.tile-glow {
-  position: absolute;
-  width: 120px; height: 120px;
-  background: radial-gradient(circle, var(--tile-glow) 0%, transparent 70%);
-  top: -40px; right: -40px;
-  pointer-events: none;
-  animation: glowPulse 2s ease-in-out infinite;
-}
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.tile-icon-wrap {
-  margin-bottom: 14px;
-}
-.tile-icon {
-  width: 38px; height: 38px;
-  border-radius: 11px;
-  background: var(--tile-accent);
-  display: flex; align-items: center; justify-content: center;
-  color: #fff;
-  opacity: 0.9;
-}
-
 .tile-value {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
-  color: #fff;
+  color: #1a1a1a;
   letter-spacing: -0.5px;
   line-height: 1.2;
   display: flex;
@@ -111,27 +101,12 @@ const stats = [
 .tile-unit {
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255,255,255,0.5);
+  color: #999;
 }
 .tile-label {
   font-size: 12px;
-  color: rgba(255,255,255,0.5);
-  margin-top: 4px;
-}
-.tile-trend {
-  margin-top: 8px;
-  font-size: 11px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  &.up { color: #34d399; }
-  &.down { color: #f87171; }
-}
-.tile-vs {
-  font-weight: 400;
-  color: rgba(255,255,255,0.38);
-  margin-left: 3px;
+  color: #999;
+  margin-bottom: 6px;
 }
 
 @media (max-width: 1100px) {

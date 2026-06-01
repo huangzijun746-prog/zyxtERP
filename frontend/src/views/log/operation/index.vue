@@ -131,8 +131,8 @@ const filter = reactive<LogQueryParams>({
   pageSize: 20,
 })
 
-const modules = ['Auth', 'User', 'Department', 'Employee', 'Role', 'Task', 'Approval', 'Notice', 'File', 'Log']
-const actions = ['Login', 'Logout', 'Create', 'Update', 'Delete', 'View', 'Approve', 'Reject', 'Upload', 'Download']
+const modules = ['认证授权', '用户管理', '部门管理', '员工管理', '角色管理', '任务管理', '审批管理', '公告管理', '文件管理', '日志管理']
+const actions = ['登录', '退出', '新增', '编辑', '删除', '查看', '审批', '驳回', '上传', '下载']
 
 async function fetchData() {
   loading.value = true

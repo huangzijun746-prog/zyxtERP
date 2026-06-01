@@ -64,7 +64,7 @@
         <template #dropdown>
           <div class="user-drop-panel">
             <div class="ud-header">
-              <el-avatar :size="48" :icon="UserFilled" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)" />
+              <el-avatar :size="48" :icon="UserFilled" style="background:#333" />
               <div class="ud-info">
                 <div class="ud-name">{{ username }}</div>
                 <div class="ud-email">{{ userEmail }}</div>
@@ -120,7 +120,7 @@ const notices = ref<{ id: number; read: boolean; text: string; time: string; ico
 function handleCmd(cmd: string) {
   if (cmd === 'logout') authStore.logout().then(() => router.push('/auth'))
   if (cmd === 'profile') router.push('/profile')
-  if (cmd === 'settings') router.push('/profile')
+  if (cmd === 'settings') router.push('/profile?tab=security')
 }
 </script>
 
@@ -131,11 +131,7 @@ function handleCmd(cmd: string) {
   justify-content: space-between;
   height: 60px;
   padding: 0 20px;
-  background: rgba(13, 13, 28, 0.85);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 18px;
+  background: #fff;
   gap: 16px;
 }
 
@@ -144,17 +140,17 @@ function handleCmd(cmd: string) {
 .nav-icon-btn {
   width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
-  color: rgba(255,255,255,0.55);
-  transition: all 0.2s;
+  color: #666;
+  transition: all 0.15s;
   position: relative;
-  &:hover { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.9); }
+  &:hover { background: #f0f0f0; color: #1a1a1a; }
 }
 .nav-breadcrumb {
-  font-size: 13px; color: rgba(255,255,255,0.35);
-  .crumb-active { color: rgba(255,255,255,0.8); font-weight: 500; }
-  .crumb-sep { margin: 0 6px; color: rgba(255,255,255,0.15); }
+  font-size: 13px; color: #999;
+  .crumb-active { color: #1a1a1a; font-weight: 500; }
+  .crumb-sep { margin: 0 6px; color: #ccc; }
 }
 
 // ========== Right ==========
@@ -163,31 +159,31 @@ function handleCmd(cmd: string) {
 // Search
 .search-box {
   display: flex; align-items: center; gap: 8px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 22px;
+  background: #f5f5f5;
+  border: 1px solid #e8e8e8;
+  border-radius: 20px;
   padding: 6px 14px;
   margin-right: 6px;
-  color: rgba(255,255,255,0.4);
-  transition: all 0.2s;
-  &:focus-within { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); }
+  color: #999;
+  transition: all 0.15s;
+  &:focus-within { border-color: #ccc; background: #fff; }
 }
 .search-input {
   background: none; border: none; outline: none;
-  color: #fff; font-size: 13px; width: 140px;
-  &::placeholder { color: rgba(255,255,255,0.25); }
+  color: #1a1a1a; font-size: 13px; width: 140px;
+  &::placeholder { color: #bbb; }
 }
 .search-kbd {
-  font-size: 10px; color: rgba(255,255,255,0.2);
-  border: 1px solid rgba(255,255,255,0.1); border-radius: 4px;
-  padding: 1px 5px; letter-spacing: 0.5px;
+  font-size: 10px; color: #bbb;
+  border: 1px solid #e0e0e0; border-radius: 4px;
+  padding: 1px 5px;
 }
 
 // Notify
 .notify-btn { position: relative; }
 .notify-dot {
   position: absolute; top: 4px; right: 4px;
-  background: #f43f5e; color: #fff;
+  background: #1a1a1a; color: #fff;
   font-size: 10px; font-weight: 700;
   min-width: 16px; height: 16px;
   border-radius: 8px;
@@ -199,30 +195,30 @@ function handleCmd(cmd: string) {
 .user-pill {
   display: flex; align-items: center; gap: 8px;
   padding: 4px 10px 4px 4px;
-  border-radius: 22px;
+  border-radius: 20px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.15s;
   margin-left: 4px;
-  &:hover { background: rgba(255,255,255,0.04); }
+  &:hover { background: #f0f0f0; }
 }
-.pill-avatar { background: linear-gradient(135deg, #6366f1, #8b5cf6); flex-shrink: 0; }
-.pill-name { font-size: 13px; color: rgba(255,255,255,0.75); font-weight: 500; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pill-arrow { color: rgba(255,255,255,0.3); }
+.pill-avatar { background: #1a1a1a; flex-shrink: 0; }
+.pill-name { font-size: 13px; color: #333; font-weight: 500; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill-arrow { color: #999; }
 
 // ========== Notify popover ==========
 .notify-panel { padding: 4px 0; }
 .notify-head {
   display: flex; justify-content: space-between; align-items: center;
   padding: 10px 16px 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  font-size: 14px; color: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px; color: #1a1a1a;
 }
-.notify-mark { font-size: 12px; color: #6366f1; cursor: pointer; font-weight: 400; }
+.notify-mark { font-size: 12px; color: #666; cursor: pointer; font-weight: 400; }
 .notify-row {
   display: flex; gap: 10px; padding: 10px 16px; cursor: pointer;
   transition: background 0.15s;
-  &:hover { background: rgba(255,255,255,0.03); }
-  &.unread { background: rgba(99,102,241,0.06); }
+  &:hover { background: #f5f5f5; }
+  &.unread { background: #fafafa; }
 }
 .notify-avatar {
   width: 28px; height: 28px; border-radius: 8px;
@@ -230,12 +226,12 @@ function handleCmd(cmd: string) {
   color: #fff; flex-shrink: 0;
 }
 .notify-info { flex: 1; min-width: 0; }
-.notify-msg { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.4; }
-.notify-time { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 3px; }
+.notify-msg { font-size: 12px; color: #333; line-height: 1.4; }
+.notify-time { font-size: 11px; color: #999; margin-top: 3px; }
 .notify-empty {
   text-align: center;
   padding: 24px 0;
-  color: rgba(255,255,255,0.3);
+  color: #999;
   font-size: 13px;
 }
 
@@ -243,7 +239,7 @@ function handleCmd(cmd: string) {
 .user-drop-panel { min-width: 220px; }
 .ud-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; }
 .ud-info { flex: 1; }
-.ud-name { font-size: 14px; font-weight: 600; color: #fff; }
-.ud-email { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 2px; }
-.ud-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 4px 12px; }
+.ud-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.ud-email { font-size: 12px; color: #999; margin-top: 2px; }
+.ud-divider { height: 1px; background: #f0f0f0; margin: 4px 12px; }
 </style>

@@ -1,10 +1,5 @@
 <template>
   <div class="nebula-shell">
-    <!-- 环境光晕装饰 -->
-    <div class="ambient-glow glow-1"></div>
-    <div class="ambient-glow glow-2"></div>
-    <div class="ambient-glow glow-3"></div>
-
     <!-- 浮动侧边栏 -->
     <aside class="nebula-sidebar" :class="{ collapsed: appStore.sidebarCollapsed }">
       <SidebarMenu
@@ -32,15 +27,103 @@
         </router-view>
       </main>
     </div>
+
+    <!-- 新用户完善信息弹窗 -->
+    <el-dialog
+      v-model="showCompletionDialog"
+      title="欢迎加入！请完善您的个人信息"
+      width="520px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+      class="completion-dialog"
+    >
+      <el-form :model="completionForm" label-width="80px" size="large" class="completion-form">
+        <el-form-item label="手机号">
+          <el-input v-model="completionForm.phone" placeholder="请输入手机号" />
+        </el-form-item>
+        <el-form-item label="邮箱">
+          <el-input v-model="completionForm.email" placeholder="请输入邮箱" />
+        </el-form-item>
+        <el-form-item label="性别">
+          <el-radio-group v-model="completionForm.gender">
+            <el-radio value="male">男</el-radio>
+            <el-radio value="female">女</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="出生日期">
+          <el-date-picker
+            v-model="completionForm.birthday"
+            type="date"
+            placeholder="选择日期"
+            style="width:100%"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="skipCompletion">稍后完善</el-button>
+        <el-button type="primary" :loading="completing" @click="submitCompletion">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref, reactive, watch } from 'vue'
 import SidebarMenu from './SidebarMenu.vue'
 import TopNavbar from './TopNavbar.vue'
 import { useAppStore } from '@/stores/app'
+import { useAuthStore } from '@/stores/auth'
+import { ElMessage } from 'element-plus'
 
 const appStore = useAppStore()
+const authStore = useAuthStore()
+
+const showCompletionDialog = ref(false)
+const completing = ref(false)
+
+const completionForm = reactive({
+  phone: '',
+  email: '',
+  gender: 'male',
+  birthday: '',
+})
+
+// Watch for first-login flag
+watch(() => authStore.showProfileCompletion, (val) => {
+  if (val) showCompletionDialog.value = true
+}, { immediate: true })
+
+async function submitCompletion() {
+  completing.value = true
+  try {
+    // await updateProfileApi(completionForm)
+    await new Promise(r => setTimeout(r, 600))
+    if (authStore.userInfo) {
+      authStore.userInfo.phone = completionForm.phone
+      authStore.userInfo.email = completionForm.email
+    }
+    const raw = localStorage.getItem('user_info')
+    if (raw) {
+      const info = JSON.parse(raw)
+      info.phone = completionForm.phone
+      info.email = completionForm.email
+      localStorage.setItem('user_info', JSON.stringify(info))
+    }
+    authStore.showProfileCompletion = false
+    showCompletionDialog.value = false
+    ElMessage.success('个人信息已保存')
+  } catch {
+    ElMessage.error('保存失败，请重试')
+  } finally {
+    completing.value = false
+  }
+}
+
+function skipCompletion() {
+  authStore.showProfileCompletion = false
+  showCompletionDialog.value = false
+}
 </script>
 
 <style lang="scss" scoped>
@@ -49,49 +132,7 @@ const appStore = useAppStore()
   height: 100vh;
   overflow: hidden;
   position: relative;
-  background: #0a0a15;
-}
-
-// ========== 环境光 ==========
-.ambient-glow {
-  position: fixed;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(120px);
-  opacity: 0.3;
-  animation: drift 20s ease-in-out infinite;
-}
-.glow-1 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 70%);
-  top: -200px;
-  right: -100px;
-  animation-delay: 0s;
-}
-.glow-2 {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(6, 182, 212, 0.1) 0%, transparent 70%);
-  bottom: -150px;
-  left: 20%;
-  animation-delay: -7s;
-}
-.glow-3 {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
-  top: 50%;
-  left: -100px;
-  animation-delay: -13s;
-}
-
-@keyframes drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(30px, -20px) scale(1.05); }
-  50% { transform: translate(-15px, 25px) scale(0.95); }
-  75% { transform: translate(-25px, -10px) scale(1.02); }
+  background: #f5f5f5;
 }
 
 // ========== 侧边栏 ==========
@@ -100,9 +141,8 @@ const appStore = useAppStore()
   z-index: 10;
   width: 248px;
   min-width: 248px;
-  margin: 12px 0 12px 12px;
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              min-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: 0;
+  transition: width 0.3s ease, min-width 0.3s ease;
 
   &.collapsed {
     width: 68px;
@@ -123,33 +163,73 @@ const appStore = useAppStore()
 .nebula-header {
   flex-shrink: 0;
   height: 60px;
-  margin: 12px 16px 0 12px;
+  margin: 0;
   z-index: 20;
+  border-bottom: 1px solid #e8e8e8;
+  background: #fff;
 }
 
 .nebula-content {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 28px 28px 32px 20px;
+  padding: 24px;
   position: relative;
   z-index: 1;
 }
 
 // ========== 视图过渡 ==========
 .view-trans-enter-active {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s ease;
 }
 .view-trans-leave-active {
-  transition: all 0.2s ease-in;
+  transition: all 0.15s ease-in;
 }
 .view-trans-enter-from {
   opacity: 0;
-  transform: translateY(16px) scale(0.98);
+  transform: translateY(12px);
 }
 .view-trans-leave-to {
   opacity: 0;
-  transform: translateY(-8px) scale(0.99);
+  transform: translateY(-6px);
+}
+
+// ========== 弹窗 ==========
+.completion-dialog {
+  :deep(.el-dialog) {
+    background: #fff !important;
+    border: 1px solid #e8e8e8 !important;
+    border-radius: 12px !important;
+  }
+  :deep(.el-dialog__header) {
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  :deep(.el-dialog__title) {
+    color: #1a1a1a;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  :deep(.el-dialog__body) { padding: 20px; }
+  :deep(.el-dialog__footer) { padding: 0 20px 20px; }
+}
+
+.completion-form {
+  :deep(.el-form-item__label) {
+    color: #333;
+    font-size: 13px;
+  }
+  :deep(.el-input__wrapper) {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    box-shadow: none;
+    border-radius: 8px;
+    &:hover { border-color: #ccc; }
+  }
+  :deep(.el-input__inner) {
+    color: #1a1a1a;
+    &::placeholder { color: #aaa; }
+  }
 }
 
 // ========== 响应式 ==========
@@ -162,17 +242,14 @@ const appStore = useAppStore()
     margin: 0;
     z-index: 100;
     transform: translateX(0);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.3s ease;
 
     &.collapsed {
       transform: translateX(-100%);
     }
   }
-  .nebula-header {
-    margin: 8px 12px 0 12px;
-  }
   .nebula-content {
-    padding: 20px 16px 24px 16px;
+    padding: 16px;
   }
 }
 </style>

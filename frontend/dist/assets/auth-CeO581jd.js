@@ -1,0 +1,1 @@
+import{r}from"./request-BbiP117T.js";function o(t){return r.post("/auth/login",t)}function s(t){return r.post("/auth/register",t)}function n(){return r.post("/auth/logout")}function a(t,u){return r.put(`/auth/users/${t}/role`,{roleId:u})}function g(){return r.get("/auth/users")}export{n as a,g,o as l,s as r,a as u};

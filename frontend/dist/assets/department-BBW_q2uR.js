@@ -1,0 +1,1 @@
+import{b as t}from"./request-BcrYS626.js";function a(){return t.get("/departments")}function p(e){return t.post("/departments",e)}function u(e,r){return t.put(`/departments/${e}`,r)}function s(e){return t.delete(`/departments/${e}`)}export{p as c,s as d,a as g,u};

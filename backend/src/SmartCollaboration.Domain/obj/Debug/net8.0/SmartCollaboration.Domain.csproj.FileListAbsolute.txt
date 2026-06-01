@@ -1,0 +1,12 @@
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\bin\Debug\net8.0\SmartCollaboration.Domain.deps.json
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\bin\Debug\net8.0\SmartCollaboration.Domain.dll
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\bin\Debug\net8.0\SmartCollaboration.Domain.pdb
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.AssemblyInfoInputs.cache
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.AssemblyInfo.cs
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.csproj.CoreCompileInputs.cache
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.sourcelink.json
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.dll
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\refint\SmartCollaboration.Domain.dll
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\SmartCollaboration.Domain.pdb
+D:\.NET课程设计\backend\src\SmartCollaboration.Domain\obj\Debug\net8.0\ref\SmartCollaboration.Domain.dll

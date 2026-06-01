@@ -298,7 +298,7 @@ function formatShort(t: string) {
     align-self: flex-end;
     .msg-bubble { background: #409EFF; color: #fff; }
     .msg-sender { text-align: right; }
-    .msg-time { color: rgba(255,255,255,0.7); }
+    .msg-time { color: #333; }
   }
 }
 

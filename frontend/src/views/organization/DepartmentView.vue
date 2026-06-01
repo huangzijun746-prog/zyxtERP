@@ -10,7 +10,7 @@
         :data="treeList"
         row-key="id"
         default-expand-all
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+        :tree-props="{ children: 'children' }"
         stripe
       >
         <el-table-column prop="name" label="部门名称" min-width="200" />

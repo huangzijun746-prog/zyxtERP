@@ -26,10 +26,12 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
+        timeout: 60000,
       },
       '/hubs': {
         target: 'http://localhost:5000',
         ws: true,
+        timeout: 60000,
       },
     },
   },

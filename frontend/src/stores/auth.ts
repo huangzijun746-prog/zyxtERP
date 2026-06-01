@@ -7,6 +7,7 @@ import { usePermissionStore } from './permission'
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('access_token'))
   const loading = ref(false)
+  const showProfileCompletion = ref(false)
   const userInfo = ref<UserInfo | null>(null)
 
   // Init from storage
@@ -28,6 +29,9 @@ export const useAuthStore = defineStore('auth', () => {
       const permStore = usePermissionStore()
       permStore.menus = res.user.menus || []
       permStore.permissions = res.user.permissions || []
+      if (!res.user.phone && !res.user.email) {
+        showProfileCompletion.value = true
+      }
       return true
     } finally {
       loading.value = false
@@ -46,5 +50,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { token, loading, userInfo, login, logout }
+  return { token, loading, userInfo, showProfileCompletion, login, logout }
 })
